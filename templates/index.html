@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The News Desk — NewsPulse AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,600&family=PT+Serif:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F4F0E6;
+    --paper-dark: #E9E2D0;
+    --ink: #201D18;
+    --ink-soft: #4A4640;
+    --wine: #7E1E2C;
+    --slate: #2C4152;
+    --gold: #B08B2A;
+    --rule: rgba(32,29,24,0.18);
+  }
+  html[data-theme="dark"]{
+    --paper: #1B1E24;
+    --paper-dark: #262A32;
+    --ink: #EDE8DC;
+    --ink-soft: #A9A499;
+    --wine: #D46A78;
+    --slate: #7FA3BF;
+    --gold: #D6B65C;
+    --rule: rgba(237,232,220,0.16);
+  }
+  html{ font-size: clamp(15px, 0.6vw + 6px, 26px); }
+  html, body{ transition: background .2s ease, color .2s ease; }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'PT Serif', serif;
+    -webkit-font-smoothing:antialiased;
+  }
+
+  /* FULL WIDTH: no max-width, only a small side margin */
+  .wrap{
+    width:100%;
+    max-width:none;
+    margin:0;
+    padding:0 clamp(0.75rem, 2vw, 2.5rem) 5rem;
+  }
+
+  /* ---------- Animation Styles ---------- */
+  @keyframes slideUpFade {
+    from { opacity: 0; transform: translateY(1.25rem); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-results {
+    animation: slideUpFade 0.6s ease-out forwards;
+  }
+
+  /* ---------- Masthead ---------- */
+  header.masthead{
+    position:relative;
+    padding:2.25rem 0 1rem;
+    text-align:center;
+    border-bottom:4px double var(--ink);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.6875rem;
+    letter-spacing:0.28em;
+    text-transform:uppercase;
+    color:var(--wine);
+    margin-bottom:0.625rem;
+  }
+  h1.title{
+    font-family:'Playfair Display', serif;
+    font-weight:900;
+    font-size:clamp(2.375rem, 6vw, 4.5rem);
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .tagline{ font-style:italic; color:var(--ink-soft); font-size:1rem; margin-top:0.5rem; }
+  .dateline{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.75rem;
+    color:var(--ink-soft);
+    display:flex;
+    justify-content:space-between;
+    padding:0.625rem 2px 0;
+    border-top:1px solid var(--rule);
+    margin-top:1rem;
+  }
+  .status-flag{
+    display:inline-flex;
+    align-items:center;
+    gap:0.375rem;
+  }
+  .status-dot{ width:0.4375rem; height:0.4375rem; border-radius:50%; background:#3E7D4F; display:inline-block; }
+
+  /* ---------- Theme toggle ---------- */
+  .theme-toggle{
+    position:absolute;
+    top:2.25rem;
+    right:0;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.6562rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    background:none;
+    border:1px solid var(--rule);
+    color:var(--ink-soft);
+    padding:0.375rem 0.75rem;
+    cursor:pointer;
+  }
+  .theme-toggle:hover{ border-color:var(--wine); color:var(--wine); }
+
+  /* ---------- Layout: two-column broadsheet, fills the screen ---------- */
+  .desk{
+    display:grid;
+    grid-template-columns: minmax(0, 1fr) clamp(17rem, 21vw, 26rem);
+    gap:0 clamp(1.5rem, 3vw, 3rem);
+    margin-top:0.5rem;
+  }
+  @media (max-width:820px){ .desk{ grid-template-columns:1fr; } }
+
+  .col-rule{ border-right:1px solid var(--rule); padding-right:clamp(1.5rem, 3vw, 3rem); }
+  @media (max-width:820px){ .col-rule{ border-right:none; padding-right:0; } }
+
+  section{ padding:1.625rem 0; border-bottom:1px solid var(--rule); }
+  .section-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.6875rem;
+    letter-spacing:0.18em;
+    text-transform:uppercase;
+    color:var(--wine);
+    display:flex;
+    align-items:center;
+    gap:0.625rem;
+    margin-bottom:0.875rem;
+  }
+  .section-label::after{ content:""; flex:1; height:1px; background:var(--rule); }
+
+  /* ---------- Input tabs ---------- */
+  .tabs{ display:flex; gap:2px; margin-bottom:0.875rem; }
+  .tab-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.6875rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    padding:0.4375rem 1rem;
+    border:1px solid var(--rule);
+    background:var(--paper);
+    color:var(--ink-soft);
+    cursor:pointer;
+  }
+  .tab-btn.active{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+
+  textarea{
+    width:100%;
+    min-height:clamp(16rem, 42vh, 36rem);
+    resize:vertical;
+    font-family:'PT Serif', serif;
+    font-size:1.125rem;
+    line-height:1.6;
+    color:var(--ink);
+    background:var(--paper-dark);
+    border:1px solid var(--rule);
+    padding:1.125rem;
+    outline:none;
+  }
+  textarea:focus{ border-color:var(--wine); }
+  textarea::placeholder{ color:var(--ink-soft); font-style:italic; }
+  textarea[disabled]{ opacity:0.85; }
+
+  .dropzone{
+    min-height:clamp(6rem, 14vh, 10rem);
+    border:2px dashed var(--rule);
+    background:var(--paper-dark);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    cursor:pointer; text-align:center; padding:1.25rem;
+  }
+  .dropzone:hover{ border-color:var(--wine); }
+  .dropzone .dz-title{ font-family:'Playfair Display', serif; font-weight:700; font-size:1.125rem; margin-bottom:0.375rem; }
+  .dropzone .dz-sub{ font-family:'IBM Plex Mono', monospace; font-size:0.6875rem; color:var(--ink-soft); }
+
+  .char-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.6875rem;
+    color:var(--ink-soft);
+    display:flex; justify-content:space-between;
+    margin-top:0.5rem;
+  }
+
+  /* ---------- Controls ---------- */
+  .control{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.6875rem;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.08em;
+    margin-bottom:1.125rem;
+  }
+  .control .val{ color:var(--wine); font-weight:600; }
+  .control input[type=range]{ display:block; margin-top:0.5rem; width:100%; accent-color:var(--wine); }
+
+  button#analyze{
+    width:100%;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.8125rem;
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:0.9375rem 1.25rem;
+    cursor:pointer;
+    transition:background .15s ease;
+    margin-top:0.375rem;
+  }
+  button#analyze:hover{ background:var(--wine); }
+  button#analyze:active{ transform:scale(0.98); }
+  button#analyze:disabled{ background:var(--ink-soft); cursor:progress; }
+
+  .how-it-works{
+    margin-top:1rem;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.7188rem;
+    line-height:1.75;
+    color:var(--ink-soft);
+  }
+
+  /* ---------- Results: three columns side by side ---------- */
+  #results-wrap{ display:none; grid-column:1 / -1; }
+
+  .results-cols{
+    display:grid;
+    grid-template-columns: minmax(12rem, 0.8fr) minmax(16rem, 1fr) minmax(0, 1.7fr);
+    gap:clamp(1.5rem, 3vw, 3rem);
+    margin-top:0.625rem;
+  }
+  @media (max-width:1200px){
+    .results-cols{ grid-template-columns:1fr 1fr; }
+    .results-cols > :last-child{ grid-column:1 / -1; }
+  }
+  @media (max-width:820px){ .results-cols{ grid-template-columns:1fr; } }
+
+  .verdict-block{ text-align:left; padding:0.375rem 0 0; }
+  .headline-result{
+    font-family:'Playfair Display', serif;
+    font-weight:700;
+    font-style:italic;
+    font-size:0.875rem;
+    color:var(--ink-soft);
+    margin-bottom:0.375rem;
+  }
+  .category-name{
+    font-family:'Playfair Display', serif;
+    font-weight:900;
+    font-size:clamp(1.875rem, 3.6vw, 3.5rem);
+    color:var(--wine);
+    margin:0;
+    line-height:1.05;
+    overflow-wrap:anywhere;
+  }
+
+  .bars{ display:flex; flex-direction:column; gap:0.625rem; }
+  .bar-row{
+    display:grid;
+    grid-template-columns:minmax(6.875rem, 10rem) 1fr;
+    align-items:center;
+    gap:0.75rem;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.75rem;
+  }
+  .bar-row .label{ text-transform:uppercase; letter-spacing:0.03em; }
+  .bar-track{ height:0.5rem; background:var(--paper-dark); border:1px solid var(--rule); }
+  .bar-fill{ height:100%; background:var(--slate); }
+  .bar-row:first-child .bar-fill{ background:var(--wine); }
+
+  /* ---------- Copy button ---------- */
+  .summary-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:0.5rem; }
+  .copy-btn{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.625rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    background:none;
+    border:1px solid var(--rule);
+    color:var(--ink-soft);
+    padding:4px 0.625rem;
+    cursor:pointer;
+  }
+  .copy-btn:hover{ border-color:var(--wine); color:var(--wine); }
+
+  .summary-box{
+    max-width:72ch;
+    font-size:1.2rem;
+    line-height:1.75;
+    padding-left:1.25rem;
+    border-left:3px solid var(--gold);
+    color:var(--ink);
+  }
+  .summary-box::first-letter{
+    font-family:'Playfair Display', serif;
+    font-size:3.125rem;
+    font-weight:900;
+    float:left;
+    line-height:0.8;
+    margin:0.375rem 0.5rem 0 0;
+    color:var(--wine);
+  }
+
+  .error-msg{ color:var(--wine); font-family:'IBM Plex Mono', monospace; font-size:0.8125rem; display:none; }
+
+  footer.masthead-footer{
+    text-align:center;
+    padding-top:1.875rem;
+    border-top:4px double var(--ink);
+    margin-top:0.625rem;
+  }
+  .footer-cols{
+    display:grid; grid-template-columns:2fr 1fr;
+    gap:clamp(1.5rem, 4vw, 3.75rem); text-align:left;
+    max-width:75rem; margin:0 auto 1.25rem;
+  }
+  @media (max-width:700px){ .footer-cols{ grid-template-columns:1fr; } }
+  .footer-cols h4{
+    font-family:'Playfair Display', serif; font-size:0.9375rem; margin:0 0 0.5rem; color:var(--ink);
+  }
+  .footer-cols p, .footer-cols li{
+    font-family:'IBM Plex Mono', monospace; font-size:0.7188rem; color:var(--ink-soft); line-height:1.8;
+  }
+  .footer-cols ul{ margin:0; padding-left:1rem; }
+  .colophon{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:0.6562rem;
+    color:var(--ink-soft);
+    letter-spacing:0.06em;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="masthead">
+    <button class="theme-toggle" id="theme-toggle">🌙 Late Night Edition</button>
+    <div class="eyebrow">Est. 2026 · Automated Wire Desk</div>
+    <h1 class="title">NewsPulse AI</h1>
+    <div class="tagline">Category classification & summarization, on deadline.</div>
+    <div class="dateline">
+      <span id="today"></span>
+      <span class="status-flag"><span class="status-dot"></span> Model ready</span>
+    </div>
+  </header>
+
+  <div class="desk">
+
+    <!-- LEFT: INPUT -->
+    <div class="col-rule">
+      <section>
+        <div class="section-label">Submit copy</div>
+        <div class="tabs">
+          <button class="tab-btn active" id="tab-paste">Paste Text</button>
+          <button class="tab-btn" id="tab-upload">Upload File</button>
+        </div>
+        <div id="paste-panel">
+          <textarea id="article-text" placeholder="Paste the full article text here..."></textarea>
+        </div>
+        <div id="upload-panel" style="display:none;">
+          <label for="file-input" class="dropzone">
+            <div class="dz-title">Click to upload</div>
+            <div class="dz-sub" id="file-name">.TXT FILES ONLY</div>
+          </label>
+          <input id="file-input" type="file" accept=".txt" style="display:none;">
+          <textarea id="file-preview" style="margin-top:0.75rem; min-height:clamp(12rem, 30vh, 26rem);" disabled></textarea>
+        </div>
+        <div class="char-count">
+          <span id="char-count">0 characters</span>
+          <span>Minimum ~40 characters recommended</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- RIGHT: CONFIGURATION -->
+    <div>
+      <section>
+        <div class="section-label">Configuration</div>
+        <div class="control">
+          Summary length
+          <input type="range" id="sentence-count" min="1" max="6" value="3">
+          <span class="val" id="sentence-count-val">3 sentences</span>
+        </div>
+        <div class="control">
+          Category guesses
+          <input type="range" id="top-k" min="1" max="8" value="5">
+          <span class="val" id="top-k-val">5</span>
+        </div>
+        <button id="analyze">Run the desk</button>
+        <div class="how-it-works">
+          Your text is vectorized with word and character TF-IDF and scored by a calibrated
+          LinearSVC classifier trained on 21 news categories, while a TextRank-based summarizer
+          extracts the most representative sentences. Everything runs locally — no article text
+          leaves your machine.
+        </div>
+      </section>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results-wrap">
+      <section>
+        <div class="results-cols">
+          <div>
+            <div class="section-label">Verdict</div>
+            <div class="verdict-block">
+              <div class="headline-result">Filed under —</div>
+              <div class="category-name" id="predicted-category">—</div>
+            </div>
+          </div>
+          <div>
+            <div class="section-label">Top predictions</div>
+            <div class="bars" id="bars"></div>
+          </div>
+          <div>
+            <div class="section-label">Summary</div>
+            <div class="summary-head">
+              <span></span>
+              <button class="copy-btn" id="copy-btn">Clip to clipboard</button>
+            </div>
+            <div class="summary-box" id="summary-text"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div style="grid-column:1/-1;">
+      <div class="error-msg" id="error-text"></div>
+    </div>
+
+  </div>
+
+  <footer class="masthead-footer">
+    <div class="footer-cols">
+      <div>
+        <h4>About NewsPulse AI</h4>
+        <p>An end-to-end NLP dashboard that sorts a news article into one of 21 categories and
+        condenses it into a short summary. The classifier is trained on the HuffPost News Category
+        dataset (about 140,000 headlines with descriptions) and reaches 74.4% accuracy with a
+        macro F1 of 0.70 on held-out articles. It runs entirely on-device — no article content is
+        sent to any external API.</p>
+      </div>
+      <div>
+        <h4>Tech Stack</h4>
+        <ul>
+          <li>Python · Flask</li>
+          <li>Scikit-learn (word + char TF-IDF, calibrated LinearSVC)</li>
+          <li>NLP Summarization (TextRank / sumy)</li>
+        </ul>
+      </div>
+    </div>
+    <div class="colophon">The News Desk · local inference · no data leaves your machine</div>
+  </footer>
+
+</div>
+
+<script>
+  document.getElementById('today').textContent = new Date().toLocaleDateString('en-US', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+  });
+
+  // ---------- Theme toggle ("Late Night Edition") ----------
+  const themeToggle = document.getElementById('theme-toggle');
+  const htmlEl = document.documentElement;
+
+  function applyTheme(theme) {
+    htmlEl.setAttribute('data-theme', theme);
+    themeToggle.textContent = theme === 'dark' ? '☀️ Day Edition' : '🌙 Late Night Edition';
+    localStorage.setItem('newsdesk-theme', theme);
+  }
+  applyTheme(localStorage.getItem('newsdesk-theme') || 'light');
+  themeToggle.addEventListener('click', () => {
+    applyTheme(htmlEl.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+  });
+
+  // ---------- Tabs ----------
+  const tabPaste = document.getElementById('tab-paste');
+  const tabUpload = document.getElementById('tab-upload');
+  const pastePanel = document.getElementById('paste-panel');
+  const uploadPanel = document.getElementById('upload-panel');
+
+  function setTab(active) {
+    const isPaste = active === 'paste';
+    pastePanel.style.display = isPaste ? 'block' : 'none';
+    uploadPanel.style.display = isPaste ? 'none' : 'block';
+    tabPaste.classList.toggle('active', isPaste);
+    tabUpload.classList.toggle('active', !isPaste);
+    updateCharCount();
+  }
+  tabPaste.addEventListener('click', () => setTab('paste'));
+  tabUpload.addEventListener('click', () => setTab('upload'));
+
+  // ---------- File upload ----------
+  const fileInput = document.getElementById('file-input');
+  const fileNameEl = document.getElementById('file-name');
+  const filePreview = document.getElementById('file-preview');
+  const articleTextEl = document.getElementById('article-text');
+  let uploadedText = '';
+
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (!file) return;
+    fileNameEl.textContent = file.name.toUpperCase();
+    const reader = new FileReader();
+    reader.onload = e => {
+      uploadedText = e.target.result;
+      filePreview.value = uploadedText;
+      updateCharCount();
+    };
+    reader.readAsText(file);
+  });
+
+  // ---------- Char count ----------
+  const charCountEl = document.getElementById('char-count');
+  function currentText() {
+    return uploadPanel.style.display === 'none' ? articleTextEl.value : uploadedText;
+  }
+  function updateCharCount() {
+    charCountEl.textContent = `${currentText().length} characters`;
+  }
+  articleTextEl.addEventListener('input', updateCharCount);
+
+  // ---------- Sliders ----------
+  const sentenceSlider = document.getElementById('sentence-count');
+  const sentenceVal = document.getElementById('sentence-count-val');
+  sentenceSlider.addEventListener('input', () => {
+    sentenceVal.textContent = sentenceSlider.value + (sentenceSlider.value === '1' ? ' sentence' : ' sentences');
+  });
+
+  const topKSlider = document.getElementById('top-k');
+  const topKVal = document.getElementById('top-k-val');
+  topKSlider.addEventListener('input', () => { topKVal.textContent = topKSlider.value; });
+
+  // ---------- Copy to clipboard ----------
+  const copyBtn = document.getElementById('copy-btn');
+  copyBtn.addEventListener('click', () => {
+    const summary = document.getElementById('summary-text').textContent;
+    if (!summary) return;
+    navigator.clipboard.writeText(summary).then(() => {
+      const original = copyBtn.textContent;
+      copyBtn.textContent = 'Copied to typeset ✓';
+      setTimeout(() => { copyBtn.textContent = original; }, 1800);
+    });
+  });
+
+  // ---------- Analyze ----------
+  const analyzeBtn = document.getElementById('analyze');
+  const resultsWrap = document.getElementById('results-wrap');
+  const errorText = document.getElementById('error-text');
+
+  analyzeBtn.addEventListener('click', async () => {
+    const text = currentText().trim();
+    errorText.style.display = 'none';
+
+    if (!text) {
+      errorText.style.display = 'block';
+      errorText.textContent = 'No copy submitted — paste an article or upload a file first.';
+      return;
+    }
+
+    analyzeBtn.disabled = true;
+    analyzeBtn.textContent = 'Running…';
+
+    try {
+      const res = await fetch('/api/predict', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          text: text,
+          sentence_count: parseInt(sentenceSlider.value, 10),
+          top_k: parseInt(topKSlider.value, 10),
+        }),
+      });
+
+      const rawText = await res.text();
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        throw new Error(`Server returned non-JSON (HTTP ${res.status}): ${rawText.slice(0, 160)}`);
+      }
+      if (!res.ok) throw new Error(data.error || `Something went wrong (HTTP ${res.status}).`);
+
+      document.getElementById('predicted-category').textContent = data.predicted_category;
+
+      const bars = document.getElementById('bars');
+      bars.innerHTML = '';
+      data.categories.forEach(c => {
+        const pct = (c.score * 100).toFixed(1);
+        const row = document.createElement('div');
+        row.className = 'bar-row';
+        row.innerHTML = `
+          <div class="label">${c.label}</div>
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        `;
+        bars.appendChild(row);
+      });
+
+      document.getElementById('summary-text').textContent = data.summary;
+
+      // -- Animation Logic --
+      resultsWrap.style.display = 'none'; // Reset to trigger reflow
+      resultsWrap.classList.remove('animate-results');
+      void resultsWrap.offsetWidth; // Force browser to acknowledge removal
+      resultsWrap.classList.add('animate-results');
+      resultsWrap.style.display = 'block'; // Show
+      resultsWrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    } catch (err) {
+      errorText.style.display = 'block';
+      errorText.textContent = 'Error: ' + err.message;
+    } finally {
+      analyzeBtn.disabled = false;
+      analyzeBtn.textContent = 'Run the desk';
+    }
+  });
+</script>
+</body>
+</html>
